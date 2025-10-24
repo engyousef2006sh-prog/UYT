@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>منصة شاهين التعليمية</title>
+
+<!-- خطوط -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;700;900&family=Tajawal:wght@300;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0f1117; --card:#151a23; --text:#e9eef6; --muted:#a5b0c2;
+  --accent:#7dd3fc; --accent2:#a78bfa; --border:rgba(255,255,255,.10);
+  --shadow:0 12px 30px rgba(0,0,0,.35); --success:#34d399;
+  --glow:0 0 10px rgba(125,211,252,.35), 0 0 20px rgba(167,139,250,.25);
+}
+[data-theme="light"]{
+  --bg:#f6f8fb; --card:#ffffff; --text:#0f1117; --muted:#5b6473;
+  --accent:#0ea5e9; --accent2:#7c3aed; --border:rgba(0,0,0,.08);
+  --shadow:0 10px 24px rgba(0,0,0,.08); --success:#16a34a;
+  --glow:0 0 10px rgba(14,165,233,.25);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Tajawal","Cairo",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--text); background:var(--bg); overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 20% -10%, rgba(124,58,237,.16), transparent 60%),
+    radial-gradient(900px 500px at 80% 120%, rgba(14,165,233,.16), transparent 60%);
+}
+
+/* ========= هيدر ========= */
+.app-header{
+  position:sticky; top:0; z-index:10;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;
+  padding:10px 16px; background:var(--card); border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.left{display:flex;align-items:center;gap:10px}
+.center{display:flex;justify-content:center}
+.right{display:flex;justify-content:flex-end}
+.brand{
+  margin:0; letter-spacing:3px; text-transform:uppercase; font-weight:900;
+  font-size:clamp(22px,3.6vw,36px); text-shadow:var(--glow);
+}
+.clock{font-variant-numeric:tabular-nums; font-weight:800; text-shadow:var(--glow)}
+
+/* سويتش الثيم (نجوم/شمس) */
+.switch{position:relative;width:66px;height:34px}
+.switch input{display:none}
+.slider{
+  position:absolute;inset:0;border-radius:999px;border:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.06)); transition:.25s;
+}
+.slider:before{
+  content:"✨"; position:absolute; top:4px; left:6px; width:26px; height:26px;
+  display:grid; place-items:center; background:var(--bg); color:#ffd166; border-radius:50%;
+  box-shadow:0 6px 14px rgba(0,0,0,.25), inset 0 0 0 2px var(--border); transition:.25s; font-size:14px;
+}
+[data-theme="light"] .slider:before{content:"☀️"}
+input:checked + .slider{background:linear-gradient(180deg, rgba(125,211,252,.22), rgba(167,139,250,.18))}
+input:checked + .slider:before{transform:translateX(30px)}
+
+/* ========= شاشة الدخول ========= */
+.login-screen{
+  position:fixed; inset:0; display:grid; place-items:center; z-index:20;
+  background-image:
+    radial-gradient(800px 400px at 70% -10%, rgba(124,58,237,.16), transparent 60%),
+    radial-gradient(700px 500px at 30% 110%, rgba(14,165,233,.16), transparent 60%),
+    linear-gradient(var(--bg),var(--bg));
+}
+.login-card{
+  width:min(420px,92vw); background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:16px; padding:26px 20px;
+  display:grid; gap:12px; text-align:center; box-shadow:var(--shadow);
+}
+.login-card input{
+  padding:12px 14px; border-radius:12px; border:1px solid var(--border);
+  background:var(--bg); color:var(--text); outline:none;
+}
+.login-card input:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(14,165,233,.2)}
+
+/* ========= المحتوى ========= */
+.container{width:min(1200px,94vw); margin:22px auto}
+.welcome{text-align:center}
+.welcome h2{margin:0 0 8px 0; font-size:clamp(18px,3vw,28px); text-shadow:var(--glow)}
+.muted{color:var(--muted)}
+
+/* ========= بطاقات المواد ========= */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:12px}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px;
+  box-shadow:var(--shadow); transition:.25s; display:grid; gap:10px; cursor:pointer; position:relative; overflow:hidden;
+}
+.card:hover{transform:translateY(-4px) scale(1.02); box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.badge{font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:rgba(125,211,252,.18);border:1px solid var(--border)}
+.doctor{color:var(--muted);font-size:14px}
+
+/* ========= الجدول (رجوع لستايل أول شيك) ========= */
+.schedule{margin-top:18px}
+.section-title{margin:0 0 10px 0; font-weight:900; text-shadow:var(--glow)}
+.schedule-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px}
+.day{
+  background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; box-shadow:var(--shadow);
+}
+.day h4{margin:0 0 10px 0; text-shadow:var(--glow)}
+.slot{
+  border:1px dashed var(--border); border-radius:12px; padding:10px; margin-bottom:10px;
+  background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+}
+.slot:last-child{margin-bottom:0}
+.slot .title{font-weight:800}
+.slot .meta{color:var(--muted); font-size:14px}
+
+/* ========= أزرار عامة ========= */
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px;
+  border:1px solid var(--border); background:rgba(255,255,255,.03); cursor:pointer;
+  box-shadow:var(--shadow); font-weight:700; color:var(--text); text-decoration:none;
+}
+.btn.primary{background:linear-gradient(90deg, rgba(125,211,252,.22), rgba(167,139,250,.18)); border-color:transparent}
+.btn.success{background:var(--success); color:#001f0f; border-color:transparent}
+.btn:hover{transform:translateY(-1px)}
+
+/* ========= Modal PDF ========= */
+.modal{
+  position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.55);
+  -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%);
+}
+.modal.open{display:flex}
+.modal-card{
+  width:min(1000px,96vw); height:min(86vh,900px); background:var(--card); color:var(--text);
+  border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.modal-body{flex:1}
+.modal-body iframe{border:0;width:100%;height:100%}
+
+/* ========= Center Sheet (الملفات من نص الشاشة) ========= */
+.backdrop{
+  position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.45);
+  -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
+}
+.backdrop.open{display:flex}
+.sheet{
+  width:min(720px,94vw); max-height:min(80vh,900px);
+  background:var(--card); border:1px solid var(--border); border-radius:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  display:flex; flex-direction:column; overflow:hidden;
+  opacity:0; transform:translateY(16px) scale(.96); transition:.26s ease;
+}
+.sheet.open{opacity:1; transform:translateY(0) scale(1)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.sheet-title{font-weight:900; text-shadow:var(--glow)}
+.sheet-body{padding:14px 12px; overflow:auto}
+.files-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px}
+.file-item{display:grid; gap:8px; align-content:start; background:rgba(255,255,255,.02); border:1px dashed var(--border); border-radius:12px; padding:10px}
+.file-title{font-weight:800}
+
+/* ========= فوتر ========= */
+.app-footer{
+  margin-top:32px; background:var(--card); border-top:1px solid var(--border);
+  text-align:center; padding:22px 10px; font-weight:800; font-size:clamp(16px,2.6vw,20px);
+  box-shadow:var(--shadow);
+}
+
+/* ====== (إضافة) تأثيرات الخلفية المتحركة المضيئة ====== */
+#bg-dynamic-effects{
+  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  /* نبقي نفس روح الخلفية الأصلية + نبضة خفيفة */
+  animation: bgPulse 16s ease-in-out infinite;
+}
+@keyframes bgPulse{
+  0%{ filter:brightness(1) saturate(1); }
+  50%{ filter:brightness(1.18) saturate(1.15); }
+  100%{ filter:brightness(1) saturate(1); }
+}
+.particle{
+  position:absolute; border-radius:50%;
+  width:120px; height:120px;
+  background: radial-gradient(circle, var(--accent2), transparent 65%);
+  opacity:.14; filter:blur(40px);
+  animation: float 22s ease-in-out infinite;
+}
+/* أماكن مختلفة ولمسات تأخير */
+.p1{ top:10%; left:18%; animation-delay:0s }
+.p2{ top:60%; left:78%; animation-delay:4s }
+.p3{ top:30%; left:50%; animation-delay:8s }
+.p4{ top:75%; left:28%; animation-delay:2s }
+.p5{ top:15%; left:80%; animation-delay:10s }
+.p6{ top:85%; left:55%; animation-delay:6s }
+
+@keyframes float{
+  0%  { transform:translate3d(0,0,0) scale(1); }
+  50% { transform:translate3d(35px,-55px,0) scale(1.2); }
+  100%{ transform:translate3d(0,0,0) scale(1); }
+}
+
+/* تقليل الحركة لمن يفضّل ذلك */
+@media (prefers-reduced-motion: reduce){
+  #bg-dynamic-effects{ animation:none }
+  .particle{ animation:none }
+}
+@media (max-width:600px){
+  .brand{letter-spacing:1.5px}
+  .btn{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<!-- (إضافة) طبقة تأثيرات الخلفية المتحركة -->
+<div id="bg-dynamic-effects" aria-hidden="true">
+  <span class="particle p1"></span>
+  <span class="particle p2"></span>
+  <span class="particle p3"></span>
+  <span class="particle p4"></span>
+  <span class="particle p5"></span>
+  <span class="particle p6"></span>
+</div>
+
+<!-- شاشة الدخول -->
+<section id="login-screen" class="login-screen">
+  <form id="login-form" class="login-card" autocomplete="off">
+    <h1 class="brand">SHAHEEN</h1>
+    <p class="muted">من فضلك سجّل الدخول</p>
+    <label for="username">الاسم</label>
+    <input id="username" name="username" type="text" placeholder="اكتب اسمك" required>
+    <label for="password">كلمة المرور</label>
+    <input id="password" name="password" type="password" placeholder="CS" required>
+    <button type="submit" class="btn primary">دخول</button>
+    <p class="muted">كلمة المرور الموحدة للجميع: <b>CS</b></p>
+  </form>
+</section>
+
+<!-- الهيدر -->
+<header class="app-header">
+  <div class="left">
+    <label class="switch" title="تبديل الوضع">
+      <input type="checkbox" id="theme-toggle"><span class="slider"></span>
+    </label>
+  </div>
+  <div class="center"><h1 class="brand">SHAHEEN</h1></div>
+  <div class="right"><div id="clock" class="clock">--:-- --</div></div>
+</header>
+
+<!-- المحتوى -->
+<main class="container">
+  <section class="welcome">
+    <h2 id="welcome-text"></h2>
+    <p class="muted">مرحبًا بك في منصتك التعليمية. اختر المادة لعرض ملفاتها.</p>
+  </section>
+
+  <section id="subjects" class="cards-grid"></section>
+
+  <section class="schedule">
+    <h3 class="section-title">الجدول الأسبوعي</h3>
+    <div id="schedule-grid" class="schedule-grid"></div>
+  </section>
+</main>
+
+<!-- الفوتر -->
+<footer class="app-footer">
+  From the work of <b>Eng&nbsp;Youssef&nbsp;Shaheen</b>
+</footer>
+
+<!-- ===== Center Sheet + Backdrop (ملفات المادة) ===== -->
+<div id="backdrop" class="backdrop" aria-hidden="true">
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheet-title">ملفات المادة</div>
+      <button id="sheet-close" class="btn">إغلاق</button>
+    </div>
+    <div class="sheet-body">
+      <div id="files-grid" class="files-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal PDF ===== -->
+<div id="pdf-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="pdf-title">PDF</strong>
+      <button id="pdf-close" class="btn">إغلاق</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="pdf-frame" src=""></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========= البيانات ========= */
+const SUBJECTS = [
+  { code:"ENG",  name:"اللغة الإنجليزية", doctor:"د/ مبروك إسماعيل",
+    pdfs:[ {title:"المحاضرة 1",url:"https://drive.google.com/file/d/1YXmuqAsZ4yDU8LuRMDDZwRZPiI2BnONp/view?usp=drive_link"}, {title:"المحاضرة 2",url:""}, {title:"المحاضرة 3",url:""}, {title:"تمارين 1",url:""}, {title:"تمارين 2",url:""} ] },
+  { code:"PHYS", name:"فيزياء", doctor:"د/ جمال عبد الحكيم",
+    pdfs:[ {title:"Lecture 1",url:"./فيزياء/Mathematics 2026"}, {title:"Lecture 2",url:""}, {title:"Sheets 1",url:""}, {title:"Sheets 2",url:""}, {title:"Lab Intro",url:""} ] },
+  { code:"ICS",  name:"مقدمة في علوم الحاسب", doctor:"د/ مجدي عبد البر",
+    pdfs:[ {title:"Lecture 1",url:""}, {title:"Lecture 2",url:""}, {title:"Lecture 3",url:""}, {title:"Sheet 1",url:""}, {title:"Sheet 2",url:""} ] },
+  { code:"MIS",  name:"مقدمة في نظم المعلومات", doctor:"د/ أحمد أمين",
+    pdfs:[ {title:"Intro",url:""}, {title:"Chapter 1",url:""}, {title:"Chapter 2",url:""}, {title:"Quiz 1",url:""}, {title:"Quiz 2",url:""} ] },
+  { code:"CALC", name:"تفاضل وتكامل", doctor:"د/ حسن صلاح",
+    pdfs:[ {title:"محاضرة 1",url:""}, {title:"محاضرة 2",url:""}, {title:"محاضرة 3",url:""}, {title:"سكشن 1",url:""}, {title:"سكشن 2",url:""} ] },
+  { code:"MATH0",name:"Math 0",  doctor:"د/ جمال عبد الحكيم",
+    pdfs:[ {title:"Lecture A",url:""}, {title:"Lecture B",url:""}, {title:"Examples",url:""}, {title:"Sheet A",url:""}, {title:"Sheet B",url:""} ] },
+];
+
+const SCHEDULE = {
+  "السبت":[
+    { title:"محاضرة لغة إنجليزية", teacher:"د/ مبروك إسماعيل", room:"ق 406", time:"8:30 – 10:30" },
+    { title:"محاضرة مقدمة في علوم الحاسب", teacher:"د/ مجدي عبد البر", room:"ق 406", time:"10:30 – 12:30" },
+    { title:"سكشن مقدمة في علوم الحاسب", teacher:"م/ طاهر أبو زيد", room:"معمل 506", time:"12:30" },
+    { title:"سكشن مقدمة في علوم الحاسب", teacher:"م/ حسين البطران", room:"ق 405", time:"12:30" },
+    { title:"سكشن فيزياء", teacher:"م/ فاطمة إسماعيل", room:"ق 408", time:"2:00" },
+  ],
+  "الاثنين":[
+    { title:"محاضرة فيزياء", teacher:"د/ جمال عبد الحكيم", room:"ق 301", time:"8:30 – 10:30" },
+    { title:"محاضرة مقدمة في نظم المعلومات", teacher:"د/ أحمد أمين", room:"", time:"10:30 – 12:30" },
+    { title:"سكشن نظم المعلومات", teacher:"م/ طاهر أبو زيد", room:"معمل 506", time:"12:30" },
+    { title:"سكشن علوم حاسب", teacher:"م/ حسين البطران", room:"ق 405", time:"12:30" },
+  ],
+  "الأربعاء":[
+    { title:"محاضرة تفاضل وتكامل", teacher:"د/ حسن صلاح", room:"ق 101", time:"8:30 – 10:30" },
+    { title:"سكشن تفاضل وتكامل", teacher:"م/ طارق عصام", room:"ق 503", time:"10:30" },
+  ],
+  "الخميس":[
+    { title:"Math 0", teacher:"د/ جمال عبد الحكيم", room:"", time:"8:30" },
+    { title:"سكشن تفاضل وتكامل", teacher:"م/ طارق عصام", room:"ق 206", time:"—" },
+    { title:"سكشن إنجليزي", teacher:"م/ هبة أشرف أحمد", room:"ق 406", time:"12:30" },
+  ],
+};
+
+/* ========= أدوات ========= */
+const $ = (s, r=document)=>r.querySelector(s);
+const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+
+/* الساعة 12 ساعة */
+function updateClock(){
+  const n=new Date(); let h=n.getHours(), m=String(n.getMinutes()).padStart(2,'0');
+  const ampm=h>=12?'PM':'AM'; h=h%12||12;
+  $('#clock').textContent=`${String(h).padStart(2,'0')}:${m} ${ampm}`;
+}
+setInterval(updateClock,1000); updateClock();
+
+/* الثيم */
+const themeToggle=$('#theme-toggle');
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('shaheen-theme',t);themeToggle.checked=(t==='light');}
+themeToggle.addEventListener('change',e=>applyTheme(e.target.checked?'light':'dark'));
+applyTheme(localStorage.getItem('shaheen-theme')||'dark');
+
+/* تسجيل الدخول */
+const loginScreen=$('#login-screen');
+$('#login-form').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const name=$('#username').value.trim();
+  const pass=$('#password').value.trim().toLowerCase();
+  if(!name) return alert('من فضلك اكتب اسمك');
+  if(pass!=='cs') return alert('كلمة المرور غير صحيحة');
+  localStorage.setItem('shaheen-user',name);
+  loginScreen.style.display='none';
+  setWelcome(name);
+});
+const savedUser=localStorage.getItem('shaheen-user');
+if(savedUser){loginScreen.style.display='none';setWelcome(savedUser);}
+function setWelcome(name){$('#welcome-text').textContent=`أهلًا ${name}، بالتوفيق يا بشمهندس/ة `;}
+
+/* بطاقات المواد */
+const subjectsWrap=$('#subjects');
+function renderSubjects(){
+  subjectsWrap.innerHTML='';
+  SUBJECTS.forEach(sub=>{
+    const card=document.createElement('article');
+    card.className='card';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="badge">${sub.code}</div>
+        <div class="doctor">${sub.doctor}</div>
+      </div>
+      <strong>${sub.name}</strong>
+      <p class="muted" style="margin:0">اضغط لعرض ملفات المادة</p>
+    `;
+    card.addEventListener('click',()=>openSheet(sub));
+    subjectsWrap.appendChild(card);
+  });
+}
+renderSubjects();
+
+/* ===== Center Sheet (من نص الشاشة) ===== */
+const backdrop=$('#backdrop'); const sheet=$('#sheet'); const filesGrid=$('#files-grid'); const sheetTitle=$('#sheet-title');
+$('#sheet-close').addEventListener('click',closeSheet);
+backdrop.addEventListener('click',e=>{ if(e.target===backdrop) closeSheet(); });
+window.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+
+function openSheet(sub){
+  sheetTitle.textContent=`${sub.name} — ${sub.code}`;
+  filesGrid.innerHTML='';
+  const list=(sub.pdfs && sub.pdfs.length)?sub.pdfs.slice(0,5):Array.from({length:5},(_,i)=>({title:`ملف ${i+1}`, url:""}));
+  list.forEach(f=>filesGrid.appendChild(makeFileItem(f,sub)));
+  backdrop.classList.add('open');
+  // تأخير صغير لبدء الأنيميشن بعد ظهور الخلفية
+  requestAnimationFrame(()=>sheet.classList.add('open'));
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  sheet.classList.remove('open');
+  // بعد انتهاء الأنيميشن، نقفل الخلفية
+  setTimeout(()=>{ backdrop.classList.remove('open'); document.body.style.overflow=''; }, 200);
+}
+
+function makeFileItem(file,sub){
+  const item=document.createElement('div'); item.className='file-item';
+  const title=document.createElement('div'); title.className='file-title'; title.textContent=file.title||'ملف';
+  const actions=document.createElement('div'); actions.style.display='flex'; actions.style.flexWrap='wrap'; actions.style.gap='8px';
+  const openBtn=document.createElement('button'); openBtn.className='btn'; openBtn.textContent='Open';
+  openBtn.addEventListener('click',()=>{ if(!file.url) return alert('أضف رابط الملف من الكود (url)'); openPdf(file.url,`${sub.code} — ${file.title||'File'}`); });
+  const dl=document.createElement('a'); dl.className='btn success'; dl.textContent='Download'; dl.href=file.url||'javascript:void(0)'; if(file.url) dl.setAttribute('download','');
+  actions.append(openBtn,dl); item.append(title,actions); return item;
+}
+
+/* ===== الجدول ===== */
+const scheduleGrid=$('#schedule-grid');
+function renderSchedule(){
+  scheduleGrid.innerHTML='';
+  Object.entries(SCHEDULE).forEach(([day,items])=>{
+    const col=document.createElement('div'); col.className='day';
+    const h=document.createElement('h4'); h.textContent=day; col.appendChild(h);
+    items.forEach(it=>{
+      const slot=document.createElement('div'); slot.className='slot';
+      slot.innerHTML=`<div class="title">${it.title}</div>
+                      <div class="meta">${it.teacher}${it.room?' — '+it.room:''}${it.time?' — '+it.time:''}</div>`;
+      col.appendChild(slot);
+    });
+    scheduleGrid.appendChild(col);
+  });
+}
+renderSchedule();
+
+/* ===== PDF Modal ===== */
+const pdfModal=$('#pdf-modal'); const pdfTitle=$('#pdf-title'); const pdfFrame=$('#pdf-frame');
+$('#pdf-close').addEventListener('click',()=>pdfModal.classList.remove('open'));
+function openPdf(url,title){ pdfTitle.textContent=title; pdfFrame.src=url; pdfModal.classList.add('open'); }
+</script>
+</body>
+</html>
